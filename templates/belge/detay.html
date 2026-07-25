@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block baslik %}Belge Detayı{% endblock %}
+{% block icerik %}
+<div class="satir-arasi">
+    <h1 style="border:none;margin:0;">{{ belge.evrak_no }}</h1>
+    <span class="rozet {{ DURUM_ETIKET[belge.durum][1] }}">{{ DURUM_ETIKET[belge.durum][0] }}</span>
+</div>
+
+<div class="panel-kart">
+    <table>
+        <tr><th style="width:170px;">Konu</th><td>{{ belge.konu }}</td></tr>
+        <tr><th>Tür</th><td>{{ TUR_ETIKET[belge.tur] }}</td></tr>
+        <tr><th>Gizlilik</th><td>{{ belge.gizlilik|capitalize }}</td></tr>
+        <tr><th>Oluşturan</th><td>{{ belge.olusturan_ad }}</td></tr>
+        <tr><th>Birim</th><td>{{ belge.birim_adi or '-' }}</td></tr>
+        <tr><th>Oluşturma Tarihi</th><td>{{ belge.olusturma_tarihi }}</td></tr>
+        {% if belge.icerik %}<tr><th>İçerik</th><td>{{ belge.icerik }}</td></tr>{% endif %}
+        {% if belge.dosya_yolu %}
+        <tr><th>Ek Dosya</th><td><a href="{{ url_for('belge.dosya', ad=belge.dosya_yolu) }}" target="_blank">Dosyayı Görüntüle / İndir</a></td></tr>
+        {% endif %}
+    </table>
+</div>
+
+<!-- İşlem butonları -->
+<div class="panel-kart">
+    <h2>İşlemler</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        {% if belge.durum == 'taslak' and 'belge_olustur' in kullanici_yetkileri %}
+        <form method="post" action="{{ url_for('belge.onaya_sun', belge_id=belge.id) }}">
+            <button class="btn btn-kucuk" type="submit">Onaya Sun</button>
+        </form>
+        {% endif %}
+
+        {% if belge.durum == 'onayda' and 'belge_onayla' in kullanici_yetkileri %}
+        <form method="post" action="{{ url_for('belge.onayla', belge_id=belge.id) }}"
+              style="display:flex;gap:8px;align-items:center;">
+            <input type="text" name="aciklama" placeholder="Onay açıklaması (opsiyonel)" style="min-width:220px;">
+            <button class="btn btn-kucuk btn-yesil" name="karar" value="onaylandi">Onayla</button>
+            <button class="btn btn-kucuk btn-kirmizi" name="karar" value="reddedildi">Reddet</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Havale -->
+{% if 'belge_havale' in kullanici_yetkileri %}
+<div class="panel-kart">
+    <h2>Havale Et</h2>
+    <form method="post" action="{{ url_for('belge.havale', belge_id=belge.id) }}"
+          style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+        <div class="alan" style="display:flex;flex-direction:column;">
+            <label>Birim</label>
+            <select name="alan_birim_id" style="min-width:170px;">
+                <option value="">Seçiniz</option>
+                {% for b in birimler %}<option value="{{ b.id }}">{{ b.ad }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="alan" style="display:flex;flex-direction:column;">
+            <label>Kişi (opsiyonel)</label>
+            <select name="alan_kullanici_id" style="min-width:170px;">
+                <option value="">Seçiniz</option>
+                {% for k in kullanicilar %}<option value="{{ k.id }}">{{ k.ad_soyad }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="alan" style="display:flex;flex-direction:column;flex:1;">
+            <label>Açıklama</label>
+            <input type="text" name="aciklama" placeholder="Gereği için...">
+        </div>
+        <button class="btn btn-kucuk" type="submit">Havale Et</button>
+    </form>
+</div>
+{% endif %}
+
+<!-- Havale geçmişi -->
+<div class="panel-kart">
+    <h2>Havale Geçmişi</h2>
+    {% if havaleler %}
+    <ul class="zaman-cizelge">
+        {% for h in havaleler %}
+        <li>
+            <strong>{{ h.gonderen_ad }}</strong> →
+            {{ h.alan_kullanici_ad or h.alan_birim_ad or 'Belirtilmemiş' }}
+            {% if h.aciklama %}<br><span class="mini">"{{ h.aciklama }}"</span>{% endif %}
+            <div class="zc-tarih">{{ h.tarih }}</div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}<div class="bos-durum">Henüz havale yapılmamış.</div>{% endif %}
+</div>
+
+<!-- Onay geçmişi -->
+<div class="panel-kart">
+    <h2>Onay Geçmişi</h2>
+    {% if onaylar %}
+    <ul class="zaman-cizelge">
+        {% for o in onaylar %}
+        <li>
+            <strong>{{ o.onaylayan_ad }}</strong>
+            <span class="rozet {{ DURUM_ETIKET[o.durum][1] }}">{{ DURUM_ETIKET[o.durum][0] }}</span>
+            {% if o.aciklama %}<br><span class="mini">"{{ o.aciklama }}"</span>{% endif %}
+            <div class="zc-tarih">{{ o.tarih }}</div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}<div class="bos-durum">Henüz onay işlemi yapılmamış.</div>{% endif %}
+</div>
+
+<a class="btn btn-gri" href="{{ url_for('belge.liste') }}">← Belge Listesine Dön</a>
+{% endblock %}

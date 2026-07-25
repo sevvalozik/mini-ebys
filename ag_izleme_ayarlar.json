@@ -1,0 +1,11 @@
+{
+  "kontrol_araligi_sn": 60,
+  "zaman_asimi_sn": 5,
+  "hedefler": [
+    { "ad": "Kurum Web Sitesi",         "tur": "http", "adres": "https://www.example.gov.tr" },
+    { "ad": "EBYS Uygulama Sunucusu",   "tur": "http", "adres": "http://127.0.0.1:8000/giris" },
+    { "ad": "Merkez Ağ Geçidi",         "tur": "ping", "adres": "127.0.0.1" },
+    { "ad": "DNS Sunucusu",             "tur": "ping", "adres": "1.1.1.1" },
+    { "ad": "Örnek Şube (test)",        "tur": "ping", "adres": "192.0.2.10" }
+  ]
+}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block baslik %}Rol ve Yetkiler{% endblock %}
+{% block icerik %}
+<h1>Rol ve Yetki Yönetimi</h1>
+
+<div class="sayfa-aciklama">
+    <svg class="ikon"><use href="#i-bilgi"/></svg>
+    <div>
+        <strong>Yetki verme ekranı</strong>
+        Her rolün (Memur, Birim Amiri...) sistemde <b>hangi işlemleri yapabileceği</b> buradan belirlenir.
+        Bir rolü düzenlemek için <b>"Yetkileri Düzenle"</b> butonuna tıklayıp açılan listeden
+        yetkileri işaretleyin. Kurumdaki EBYS'de gözlemlenen "yetki verme" mantığının karşılığıdır.
+    </div>
+</div>
+
+<table>
+    <tr><th>Rol</th><th>Açıklama</th><th>Yetki Sayısı</th><th>Kullanıcı Sayısı</th><th></th></tr>
+    {% for r in roller %}
+    <tr>
+        <td><strong>{{ r.ad }}</strong></td>
+        <td>{{ r.aciklama or '-' }}</td>
+        <td>{{ r.yetki_sayisi }}</td>
+        <td>{{ r.kullanici_sayisi }}</td>
+        <td><a class="btn btn-kucuk" href="{{ url_for('yonetim.rol_yetkileri', rol_id=r.id) }}">Yetkileri Düzenle</a></td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

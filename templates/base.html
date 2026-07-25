@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block baslik %}Mini EBYS{% endblock %} - Örnek Kamu Kurumu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<!-- İkon seti (SVG sprite) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></symbol>
+  <symbol id="i-belge" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></symbol>
+  <symbol id="i-yeni" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-talep" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.3L3 18v3h3l6.4-6.3a4 4 0 0 0 5.3-5.4l-2.6 2.6-2.3-2.3z"/></symbol>
+  <symbol id="i-sertifika" viewBox="0 0 24 24"><path d="M12 2l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V5z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-destek" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-rapor" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></symbol>
+  <symbol id="i-kullanici" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-rol" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M17 6l2 2M14 9l2 2"/></symbol>
+  <symbol id="i-birim" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h2M8 11h2M8 15h2M14 7h2M14 11h2M14 15h2"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cikis" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-havale" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-onay" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <!-- Örnek Kamu Kurumu arması (T.C. ay-yıldız) -->
+  <symbol id="logo-crest" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="31" fill="#ffffff" stroke="#0b3d68" stroke-width="2"/>
+    <circle cx="27" cy="32" r="12" fill="#e30a17"/>
+    <circle cx="30" cy="32" r="9" fill="#ffffff"/>
+    <polygon points="45,26 46.4,30.1 50.7,30.2 47.3,32.7 48.5,36.9 45,34.4 41.5,36.9 42.7,32.7 39.3,30.2 43.6,30.1" fill="#e30a17"/>
+  </symbol>
+</svg>
+{% if aktif_kullanici %}
+<header class="ust-bar">
+    <div class="marka">
+        <img class="arma" src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="Örnek Kamu Kurumu">
+        <div>
+            <strong>T.C. ÖRNEK KAMU KURUMU</strong>
+            <small>Entegre Bilgi İşlem Operasyon Otomasyonu (Prototip)</small>
+        </div>
+    </div>
+    <div class="kullanici-kutu">
+        <span class="kul-ad">{{ aktif_kullanici.ad_soyad }}</span>
+        <span class="kul-rol">{{ aktif_kullanici.rol_adi }}{% if aktif_kullanici.birim_adi %} · {{ aktif_kullanici.birim_adi }}{% endif %}</span>
+        <a class="cikis-btn" href="{{ url_for('auth.cikis') }}"><svg class="ikon" style="width:14px;height:14px;"><use href="#i-cikis"/></svg> Çıkış</a>
+    </div>
+</header>
+
+<div class="govde">
+    <nav class="yan-menu">
+        <a href="{{ url_for('panel.panel') }}"><svg class="ikon"><use href="#i-panel"/></svg>Ana Panel</a>
+        {% if 'belge_goruntule' in kullanici_yetkileri %}
+        <a href="{{ url_for('belge.liste') }}"><svg class="ikon"><use href="#i-belge"/></svg>Belgeler</a>
+        {% endif %}
+        {% if 'belge_olustur' in kullanici_yetkileri %}
+        <a href="{{ url_for('belge.yeni') }}"><svg class="ikon"><use href="#i-yeni"/></svg>Yeni Belge</a>
+        {% endif %}
+        {% if 'talep_goruntule' in kullanici_yetkileri or 'sertifika_goruntule' in kullanici_yetkileri
+              or 'destek_goruntule' in kullanici_yetkileri %}
+        <div class="menu-baslik">Bilgi İşlem</div>
+        {% endif %}
+        {% if 'talep_goruntule' in kullanici_yetkileri %}
+        <a href="{{ url_for('talep.liste') }}"><svg class="ikon"><use href="#i-talep"/></svg>Talep / Arıza</a>
+        {% endif %}
+        {% if 'sertifika_goruntule' in kullanici_yetkileri %}
+        <a href="{{ url_for('sertifika.liste') }}"><svg class="ikon"><use href="#i-sertifika"/></svg>E-İmza Takibi</a>
+        {% endif %}
+        {% if 'destek_goruntule' in kullanici_yetkileri %}
+        <a href="{{ url_for('destek.liste') }}"><svg class="ikon"><use href="#i-destek"/></svg>Uzaktan Destek</a>
+        {% endif %}
+        {% if 'rapor_goruntule' in kullanici_yetkileri %}
+        <a href="{{ url_for('rapor.rapor') }}"><svg class="ikon"><use href="#i-rapor"/></svg>Raporlar</a>
+        {% endif %}
+
+        {% if 'kullanici_yonet' in kullanici_yetkileri or 'rol_yonet' in kullanici_yetkileri
+              or 'birim_yonet' in kullanici_yetkileri or 'log_goruntule' in kullanici_yetkileri %}
+        <div class="menu-baslik">Yönetim</div>
+        {% endif %}
+        {% if 'kullanici_yonet' in kullanici_yetkileri %}
+        <a href="{{ url_for('yonetim.kullanicilar') }}"><svg class="ikon"><use href="#i-kullanici"/></svg>Kullanıcılar</a>
+        {% endif %}
+        {% if 'rol_yonet' in kullanici_yetkileri %}
+        <a href="{{ url_for('yonetim.roller') }}"><svg class="ikon"><use href="#i-rol"/></svg>Rol ve Yetkiler</a>
+        {% endif %}
+        {% if 'birim_yonet' in kullanici_yetkileri %}
+        <a href="{{ url_for('yonetim.birimler') }}"><svg class="ikon"><use href="#i-birim"/></svg>Birimler</a>
+        {% endif %}
+        {% if 'log_goruntule' in kullanici_yetkileri %}
+        <a href="{{ url_for('yonetim.loglar') }}"><svg class="ikon"><use href="#i-log"/></svg>İşlem Geçmişi</a>
+        {% endif %}
+    </nav>
+
+    <main class="icerik">
+        {% with mesajlar = get_flashed_messages(with_categories=true) %}
+            {% for kategori, mesaj in mesajlar %}
+                <div class="uyari-kutu {{ kategori }}">{{ mesaj }}</div>
+            {% endfor %}
+        {% endwith %}
+        {% block icerik %}{% endblock %}
+    </main>
+</div>
+{% else %}
+    {% block giris_icerik %}{% endblock %}
+{% endif %}
+</body>
+</html>

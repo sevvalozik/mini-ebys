@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block baslik %}Kullanıcılar{% endblock %}
+{% block icerik %}
+<h1>Kullanıcı Yönetimi</h1>
+
+<div class="panel-kart">
+    <h2>Yeni Kullanıcı Ekle</h2>
+    <form method="post" action="{{ url_for('yonetim.kullanici_ekle') }}"
+          style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+        <div style="display:flex;flex-direction:column;">
+            <label>Ad Soyad *</label><input type="text" name="ad_soyad" required>
+        </div>
+        <div style="display:flex;flex-direction:column;">
+            <label>Kullanıcı Adı *</label><input type="text" name="kullanici_adi" required>
+        </div>
+        <div style="display:flex;flex-direction:column;">
+            <label>Parola *</label><input type="password" name="parola" required>
+        </div>
+        <div style="display:flex;flex-direction:column;">
+            <label>Rol</label>
+            <select name="rol_id">
+                <option value="">Seçiniz</option>
+                {% for r in roller %}<option value="{{ r.id }}">{{ r.ad }}</option>{% endfor %}
+            </select>
+        </div>
+        <div style="display:flex;flex-direction:column;">
+            <label>Birim</label>
+            <select name="birim_id">
+                <option value="">Seçiniz</option>
+                {% for b in birimler %}<option value="{{ b.id }}">{{ b.ad }}</option>{% endfor %}
+            </select>
+        </div>
+        <button class="btn btn-kucuk btn-yesil" type="submit">Ekle</button>
+    </form>
+</div>
+
+<table>
+    <tr><th>Ad Soyad</th><th>Kullanıcı Adı</th><th>Rol</th><th>Birim</th><th>Durum</th><th>Rol/Birim Ata</th></tr>
+    {% for k in kullanicilar %}
+    <tr>
+        <td>{{ k.ad_soyad }}</td>
+        <td>{{ k.kullanici_adi }}</td>
+        <td>{{ k.rol_adi or '-' }}</td>
+        <td>{{ k.birim_adi or '-' }}</td>
+        <td>
+            {% if k.aktif %}<span class="rozet durum-onaylandi">Aktif</span>
+            {% else %}<span class="rozet durum-reddedildi">Pasif</span>{% endif %}
+        </td>
+        <td>
+            <form method="post" action="{{ url_for('yonetim.kullanici_guncelle', kid=k.id) }}"
+                  style="display:flex;gap:6px;align-items:center;">
+                <select name="rol_id">
+                    {% for r in roller %}
+                    <option value="{{ r.id }}" {% if r.id==k.rol_id %}selected{% endif %}>{{ r.ad }}</option>
+                    {% endfor %}
+                </select>
+                <select name="birim_id">
+                    <option value="">-</option>
+                    {% for b in birimler %}
+                    <option value="{{ b.id }}" {% if b.id==k.birim_id %}selected{% endif %}>{{ b.ad }}</option>
+                    {% endfor %}
+                </select>
+                <select name="aktif">
+                    <option value="1" {% if k.aktif %}selected{% endif %}>Aktif</option>
+                    <option value="0" {% if not k.aktif %}selected{% endif %}>Pasif</option>
+                </select>
+                <button class="btn btn-kucuk" type="submit">Kaydet</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

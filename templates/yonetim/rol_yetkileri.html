@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block baslik %}Yetki Verme{% endblock %}
+{% block icerik %}
+<h1>"{{ rol.ad }}" Rolü — Yetki Verme</h1>
+<p class="mini" style="margin-bottom:16px;">
+    Bu role tanımlamak istediğiniz yetkileri işaretleyip kaydedin.
+    İşaretlenen yetkiler, bu role sahip tüm kullanıcılar için geçerli olur.
+</p>
+
+<form method="post">
+    {% for grup, yetkiler in gruplar.items() %}
+    <div class="yetki-grup">
+        <h3>{{ grup }}</h3>
+        {% for y in yetkiler %}
+        <label class="yetki-satir">
+            <input type="checkbox" name="yetkiler" value="{{ y.id }}"
+                   {% if y.id in atanmis %}checked{% endif %}>
+            {{ y.ad }}
+            <span class="kod">{{ y.kod }}</span>
+        </label>
+        {% endfor %}
+    </div>
+    {% endfor %}
+
+    <button class="btn" type="submit">Yetkileri Kaydet</button>
+    <a class="btn btn-gri" href="{{ url_for('yonetim.roller') }}">← Rollere Dön</a>
+</form>
+{% endblock %}

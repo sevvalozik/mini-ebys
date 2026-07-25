@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block baslik %}E-İmza Takibi{% endblock %}
+{% block icerik %}
+<div class="satir-arasi">
+    <h1 style="border:none;margin:0;">E-İmza / Sertifika Takibi</h1>
+    {% if 'sertifika_yonet' in kullanici_yetkileri %}
+    <a class="btn btn-kucuk btn-yesil" href="{{ url_for('sertifika.yeni') }}"><svg class="ikon"><use href="#i-yeni"/></svg>Yeni Kayıt</a>
+    {% endif %}
+</div>
+
+<div class="sayfa-aciklama">
+    <svg class="ikon"><use href="#i-bilgi"/></svg>
+    <div>
+        <strong>Bu sayfa ne işe yarar?</strong>
+        Personelin elektronik imza (e-imza) sertifikalarının <b>bitiş tarihlerini</b> takip eder.
+        Süresi <b>30 günden az</b> kalanlar sarı, <b>süresi dolmuş</b> olanlar kırmızı gösterilir;
+        böylece yenileme öncesinde uyarı alınır.
+    </div>
+</div>
+
+<div class="kart-satir">
+    <div class="istatistik-kart">
+        <div class="sayi">{{ kayitlar|length }}</div>
+        <div class="etiket">Toplam Sertifika</div>
+    </div>
+    <div class="istatistik-kart">
+        <div class="sayi" style="color:var(--sari);">{{ yaklasan }}</div>
+        <div class="etiket">Süresi Yaklaşan ({{ esik }} günden az)</div>
+    </div>
+    <div class="istatistik-kart">
+        <div class="sayi" style="color:var(--kirmizi);">{{ dolmus }}</div>
+        <div class="etiket">Süresi Dolmuş</div>
+    </div>
+</div>
+
+{% if kayitlar %}
+<table>
+    <tr><th>Personel</th><th>Sertifika Tipi</th><th>Veren Kurum</th><th>Bitiş Tarihi</th><th>Durum</th></tr>
+    {% for s in kayitlar %}
+    <tr>
+        <td>{{ s.personel_ad }}</td>
+        <td>{{ SERTIFIKA_TIP.get(s.sertifika_tipi, s.sertifika_tipi) }}</td>
+        <td>{{ s.veren_kurum }}</td>
+        <td>{{ s.bitis_tarihi }}</td>
+        <td><span class="rozet {{ s.durum_sinif }}">{{ s.durum_yazi }}</span></td>
+    </tr>
+    {% endfor %}
+</table>
+<p class="mini" style="margin-top:10px;">
+    Bitişine {{ esik }} günden az kalan sertifikalar sarı, süresi dolanlar kırmızı gösterilir.
+</p>
+{% else %}
+<div class="bos-durum">Kayıtlı sertifika bulunmuyor.</div>
+{% endif %}
+{% endblock %}

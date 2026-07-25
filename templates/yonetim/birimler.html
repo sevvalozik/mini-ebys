@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block baslik %}Birimler{% endblock %}
+{% block icerik %}
+<h1>Birim Yönetimi</h1>
+
+<div class="panel-kart">
+    <h2>Yeni Birim Ekle</h2>
+    <form method="post" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+        <div style="display:flex;flex-direction:column;">
+            <label>Birim Adı *</label><input type="text" name="ad" required>
+        </div>
+        <div style="display:flex;flex-direction:column;">
+            <label>Kod</label><input type="text" name="kod" placeholder="örn: BIM">
+        </div>
+        <div style="display:flex;flex-direction:column;">
+            <label>Üst Birim</label>
+            <select name="ust_birim_id">
+                <option value="">Yok (en üst)</option>
+                {% for b in birimler %}<option value="{{ b.id }}">{{ b.ad }}</option>{% endfor %}
+            </select>
+        </div>
+        <button class="btn btn-kucuk btn-yesil" type="submit">Ekle</button>
+    </form>
+</div>
+
+<table>
+    <tr><th>Birim Adı</th><th>Kod</th><th>Üst Birim</th></tr>
+    {% for b in birimler %}
+    <tr>
+        <td>{{ b.ad }}</td>
+        <td>{{ b.kod or '-' }}</td>
+        <td>{{ b.ust_ad or '-' }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

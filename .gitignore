@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.db
+*.log
+*.csv
+*.tmp
+uploads/*
+!uploads/.gitkeep
+.env
+.claude/
+node_modules/

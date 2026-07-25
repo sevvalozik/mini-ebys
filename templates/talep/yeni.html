@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block baslik %}Yeni Talep{% endblock %}
+{% block icerik %}
+<h1>Yeni Talep / Arıza Kaydı</h1>
+<form class="form-blok" method="post">
+    <label for="baslik">Başlık *</label>
+    <input type="text" id="baslik" name="baslik" placeholder="örn: Yazıcı çıktı vermiyor" required>
+
+    <label for="kategori">Kategori</label>
+    <select id="kategori" name="kategori">
+        {% for kod, ad in TALEP_KATEGORI.items() %}
+        <option value="{{ kod }}">{{ ad }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="oncelik">Öncelik</label>
+    <select id="oncelik" name="oncelik">
+        <option value="dusuk">Düşük</option>
+        <option value="orta" selected>Orta</option>
+        <option value="yuksek">Yüksek</option>
+    </select>
+
+    <label for="aciklama">Açıklama</label>
+    <textarea id="aciklama" name="aciklama" placeholder="Sorunu detaylı açıklayın..."></textarea>
+
+    <button class="btn" type="submit">Talebi Gönder</button>
+    <a class="btn btn-gri" href="{{ url_for('talep.liste') }}">Vazgeç</a>
+</form>
+{% endblock %}

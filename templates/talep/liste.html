@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block baslik %}Talep / Arıza{% endblock %}
+{% block icerik %}
+<div class="satir-arasi">
+    <h1 style="border:none;margin:0;">Talep / Arıza Takibi</h1>
+    {% if 'talep_olustur' in kullanici_yetkileri %}
+    <a class="btn btn-kucuk btn-yesil" href="{{ url_for('talep.yeni') }}"><svg class="ikon"><use href="#i-yeni"/></svg>Yeni Talep</a>
+    {% endif %}
+</div>
+
+<div class="sayfa-aciklama">
+    <svg class="ikon"><use href="#i-bilgi"/></svg>
+    <div>
+        <strong>Bu sayfa ne işe yarar?</strong>
+        Yazıcı, bilgisayar, internet gibi bir sorununuz olduğunda
+        <b>"Yeni Talep"</b> ile Bilgi İşlem birimine bildirebilirsiniz.
+        Açtığınız taleplerin <b>durumunu</b> (yeni, atandı, çözüldü) buradan takip edersiniz.
+    </div>
+</div>
+
+<form class="arac-cubugu" method="get">
+    <div class="alan">
+        <label>Durum</label>
+        <select name="durum">
+            <option value="">Tümü</option>
+            {% for kod, et in TALEP_DURUM.items() %}
+            <option value="{{ kod }}" {% if durum==kod %}selected{% endif %}>{{ et[0] }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="alan">
+        <label>Kategori</label>
+        <select name="kategori">
+            <option value="">Tümü</option>
+            {% for kod, ad in TALEP_KATEGORI.items() %}
+            <option value="{{ kod }}" {% if kategori==kod %}selected{% endif %}>{{ ad }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="btn btn-kucuk" type="submit">Filtrele</button>
+    <a class="btn btn-kucuk btn-gri" href="{{ url_for('talep.liste') }}">Temizle</a>
+</form>
+
+{% if talepler %}
+<table>
+    <tr><th>#</th><th>Başlık</th><th>Kategori</th><th>Öncelik</th><th>Açan</th><th>Atanan</th><th>Durum</th></tr>
+    {% for t in talepler %}
+    <tr>
+        <td><a href="{{ url_for('talep.detay', talep_id=t.id) }}">{{ t.id }}</a></td>
+        <td>{{ t.baslik }}</td>
+        <td>{{ TALEP_KATEGORI[t.kategori] }}</td>
+        <td><span class="rozet {{ TALEP_ONCELIK[t.oncelik][1] }}">{{ TALEP_ONCELIK[t.oncelik][0] }}</span></td>
+        <td>{{ t.acan_ad }}</td>
+        <td>{{ t.atanan_ad or '-' }}</td>
+        <td><span class="rozet {{ TALEP_DURUM[t.durum][1] }}">{{ TALEP_DURUM[t.durum][0] }}</span></td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<div class="bos-durum">Kayıtlı talep bulunmuyor.</div>
+{% endif %}
+{% endblock %}

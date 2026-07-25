@@ -1,0 +1,23 @@
+# =====================================================================
+# Kurum Bilgi İşlem Operasyon Otomasyonu - docker compose
+# Tek komutla derleme + çalıştırma:  docker compose up -d --build
+# Uygulama: http://localhost:5050  (demo hesaplar: admin/amir/memur/izleyici, parola 1234)
+# =====================================================================
+services:
+  ebys:
+    build: .                     # Bu dizindeki Dockerfile ile imajı derle
+    container_name: ornek-ebys
+    ports:
+      - "5050:5000"              # dış port 5050 -> konteyner içi 5000 (macOS'ta 5000 AirPlay'e ait)
+    environment:
+      # Oturum imzalama anahtarı; gerçek dağıtımda gizli tutulmalıdır
+      SECRET_KEY: "degistir-bunu-uretimde"
+      # Veritabanı ve yüklenen dosyalar kalıcı volume üzerinde tutulur
+      VERITABANI: /veri/ebys.db
+      YUKLEME_DIZINI: /veri/uploads
+    volumes:
+      - ebys-veri:/veri          # Konteyner silinse de veriler kaybolmaz
+    restart: unless-stopped      # Sunucu yeniden başlarsa uygulama da başlar
+
+volumes:
+  ebys-veri:                     # Adlandırılmış kalıcı veri alanı

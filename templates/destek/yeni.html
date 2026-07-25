@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block baslik %}Yeni Destek Kaydı{% endblock %}
+{% block icerik %}
+<h1>Yeni Uzaktan Destek Kaydı</h1>
+<form class="form-blok" method="post">
+    <label for="personel_ad">Destek Verilen Personel *</label>
+    <input type="text" id="personel_ad" name="personel_ad" required>
+
+    <label for="lokasyon">Lokasyon (Birim / İlçe)</label>
+    <input type="text" id="lokasyon" name="lokasyon" placeholder="örn: Bafra Kaymakamlığı">
+
+    <label for="ip_adresi">IP Adresi</label>
+    <input type="text" id="ip_adresi" name="ip_adresi" placeholder="örn: 10.0.14.52">
+
+    <label for="talep_id">İlgili Arıza Kaydı (opsiyonel)</label>
+    <select id="talep_id" name="talep_id">
+        <option value="">Bağımsız kayıt (arızaya bağlı değil)</option>
+        {% for t in talepler %}
+        <option value="{{ t.id }}">#{{ t.id }} — {{ t.baslik }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="konu">Konu *</label>
+    <input type="text" id="konu" name="konu" placeholder="örn: Yazıcı sürücüsü kurulumu" required>
+
+    <label for="aciklama">Açıklama</label>
+    <textarea id="aciklama" name="aciklama" placeholder="Yapılan işlem..."></textarea>
+
+    <label for="sure_dk">Süre (dakika)</label>
+    <input type="text" id="sure_dk" name="sure_dk" placeholder="örn: 20">
+
+    <button class="btn" type="submit">Kaydet</button>
+    <a class="btn btn-gri" href="{{ url_for('destek.liste') }}">Vazgeç</a>
+</form>
+{% endblock %}

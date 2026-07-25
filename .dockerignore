@@ -1,0 +1,11 @@
+# İmaja kopyalanmaması gerekenler
+__pycache__/
+*.pyc
+.claude/
+rapor_gorselleri/
+Staj_Raporu_Sevval_OZIK.docx
+staj_raporu_olustur.cjs
+staj_notlari.md
+ebys.db
+uploads/
+Icon

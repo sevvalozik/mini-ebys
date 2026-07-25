@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block baslik %}Yeni Belge{% endblock %}
+{% block icerik %}
+<h1>Yeni Belge Oluştur</h1>
+
+<form class="form-blok" method="post" enctype="multipart/form-data">
+    <label for="konu">Belge Konusu *</label>
+    <input type="text" id="konu" name="konu" required>
+
+    <label for="tur">Belge Türü</label>
+    <select id="tur" name="tur">
+        <option value="ic">İç Yazışma</option>
+        <option value="gelen">Gelen Evrak</option>
+        <option value="giden">Giden Evrak</option>
+    </select>
+
+    <label for="gizlilik">Gizlilik Derecesi</label>
+    <select id="gizlilik" name="gizlilik">
+        <option value="normal">Normal</option>
+        <option value="gizli">Gizli</option>
+    </select>
+
+    <label for="icerik">İçerik / Açıklama</label>
+    <textarea id="icerik" name="icerik" placeholder="Belge metni veya açıklaması..."></textarea>
+
+    <label for="dosya">Ek Dosya (PDF, Word, görsel)</label>
+    <input type="file" id="dosya" name="dosya">
+
+    <button class="btn" type="submit">Belgeyi Kaydet</button>
+    <a class="btn btn-gri" href="{{ url_for('belge.liste') }}">Vazgeç</a>
+</form>
+{% endblock %}

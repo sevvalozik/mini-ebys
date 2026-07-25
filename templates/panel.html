@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block baslik %}Ana Panel{% endblock %}
+{% block icerik %}
+<h1>Ana Panel</h1>
+
+<div class="sayfa-aciklama">
+    <svg class="ikon"><use href="#i-bilgi"/></svg>
+    <div>
+        <strong>Hoş geldiniz, {{ aktif_kullanici.ad_soyad }}.</strong>
+        Aşağıdaki <b>Hızlı İşlemler</b> kutularından yapmak istediğiniz işleme
+        tek tıkla ulaşabilirsiniz. Rolünüze ({{ aktif_kullanici.rol_adi }}) tanımlı
+        işlemler gösterilmektedir.
+    </div>
+</div>
+
+<!-- HIZLI İŞLEMLER -->
+<div class="hizli-baslik">Hızlı İşlemler</div>
+<div class="hizli-izgara">
+    {% if 'belge_olustur' in kullanici_yetkileri %}
+    <a class="hizli-kart vurgu" href="{{ url_for('belge.yeni') }}">
+        <div class="kutu"><svg class="ikon"><use href="#i-yeni"/></svg></div>
+        <div class="yazi"><strong>Yeni Belge</strong><span>Evrak/yazışma oluştur</span></div>
+    </a>
+    {% endif %}
+    {% if 'talep_olustur' in kullanici_yetkileri %}
+    <a class="hizli-kart sari" href="{{ url_for('talep.yeni') }}">
+        <div class="kutu"><svg class="ikon"><use href="#i-talep"/></svg></div>
+        <div class="yazi"><strong>Yeni Talep / Arıza</strong><span>Bilgi İşlem'e bildir</span></div>
+    </a>
+    {% endif %}
+    {% if 'belge_goruntule' in kullanici_yetkileri %}
+    <a class="hizli-kart" href="{{ url_for('belge.liste') }}">
+        <div class="kutu"><svg class="ikon"><use href="#i-belge"/></svg></div>
+        <div class="yazi"><strong>Belgeler</strong><span>Kayıtlı evrakları görüntüle</span></div>
+    </a>
+    {% endif %}
+    {% if 'talep_goruntule' in kullanici_yetkileri %}
+    <a class="hizli-kart" href="{{ url_for('talep.liste') }}">
+        <div class="kutu"><svg class="ikon"><use href="#i-talep"/></svg></div>
+        <div class="yazi"><strong>Talep / Arıza</strong><span>Talepleri takip et</span></div>
+    </a>
+    {% endif %}
+    {% if 'sertifika_goruntule' in kullanici_yetkileri %}
+    <a class="hizli-kart yesil" href="{{ url_for('sertifika.liste') }}">
+        <div class="kutu"><svg class="ikon"><use href="#i-sertifika"/></svg></div>
+        <div class="yazi"><strong>E-İmza Takibi</strong><span>Sertifika sürelerini gör</span></div>
+    </a>
+    {% endif %}
+    {% if 'destek_goruntule' in kullanici_yetkileri %}
+    <a class="hizli-kart" href="{{ url_for('destek.liste') }}">
+        <div class="kutu"><svg class="ikon"><use href="#i-destek"/></svg></div>
+        <div class="yazi"><strong>Uzaktan Destek</strong><span>Destek kayıtları</span></div>
+    </a>
+    {% endif %}
+    {% if 'rapor_goruntule' in kullanici_yetkileri %}
+    <a class="hizli-kart" href="{{ url_for('rapor.rapor') }}">
+        <div class="kutu"><svg class="ikon"><use href="#i-rapor"/></svg></div>
+        <div class="yazi"><strong>Raporlar</strong><span>İstatistik ve grafikler</span></div>
+    </a>
+    {% endif %}
+    {% if 'rol_yonet' in kullanici_yetkileri %}
+    <a class="hizli-kart" href="{{ url_for('yonetim.roller') }}">
+        <div class="kutu"><svg class="ikon"><use href="#i-rol"/></svg></div>
+        <div class="yazi"><strong>Rol ve Yetkiler</strong><span>Yetki verme ekranı</span></div>
+    </a>
+    {% endif %}
+</div>
+
+<!-- ÖZET İSTATİSTİKLER -->
+<div class="hizli-baslik">Özet Durum</div>
+<div class="kart-satir">
+    <div class="istatistik-kart">
+        <div class="ik-kutu"><svg class="ikon ikon-buyuk"><use href="#i-belge"/></svg></div>
+        <div class="ik-govde"><div class="sayi">{{ istatistik.toplam_belge }}</div><div class="etiket">Toplam Belge</div></div>
+    </div>
+    <div class="istatistik-kart">
+        <div class="ik-kutu"><svg class="ikon ikon-buyuk"><use href="#i-onay"/></svg></div>
+        <div class="ik-govde"><div class="sayi">{{ istatistik.onay_bekleyen }}</div><div class="etiket">Onay Bekleyen</div></div>
+    </div>
+    {% if 'talep_goruntule' in kullanici_yetkileri %}
+    <div class="istatistik-kart">
+        <div class="ik-kutu" style="background:#fdf3da;color:var(--sari);"><svg class="ikon ikon-buyuk"><use href="#i-talep"/></svg></div>
+        <div class="ik-govde"><div class="sayi">{{ istatistik.acik_talep }}</div><div class="etiket">Açık Talep / Arıza</div></div>
+    </div>
+    {% endif %}
+    {% if 'sertifika_goruntule' in kullanici_yetkileri %}
+    <div class="istatistik-kart">
+        <div class="ik-kutu" style="background:#fbe6e3;color:var(--kirmizi);"><svg class="ikon ikon-buyuk"><use href="#i-sertifika"/></svg></div>
+        <div class="ik-govde"><div class="sayi">{{ istatistik.yaklasan_sertifika }}</div><div class="etiket">Süresi Yaklaşan E-İmza</div></div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="panel-kart">
+    <h2>Bana Havale Edilen Belgeler</h2>
+    {% if bana_gelenler %}
+    <table>
+        <tr><th>Evrak No</th><th>Konu</th><th>Oluşturan</th><th>Durum</th><th></th></tr>
+        {% for b in bana_gelenler %}
+        <tr>
+            <td>{{ b.evrak_no }}</td>
+            <td>{{ b.konu }}</td>
+            <td>{{ b.olusturan_ad }}</td>
+            <td><span class="rozet {{ DURUM_ETIKET[b.durum][1] }}">{{ DURUM_ETIKET[b.durum][0] }}</span></td>
+            <td><a class="btn btn-kucuk" href="{{ url_for('belge.detay', belge_id=b.id) }}">Aç</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="bos-durum">Size havale edilmiş bekleyen belge bulunmuyor.</div>
+    {% endif %}
+</div>
+
+<div class="panel-kart">
+    <h2>Son Eklenen Belgeler</h2>
+    {% if son_belgeler %}
+    <table>
+        <tr><th>Evrak No</th><th>Konu</th><th>Tür</th><th>Oluşturan</th><th>Durum</th><th>Tarih</th></tr>
+        {% for b in son_belgeler %}
+        <tr>
+            <td><a href="{{ url_for('belge.detay', belge_id=b.id) }}">{{ b.evrak_no }}</a></td>
+            <td>{{ b.konu }}</td>
+            <td><span class="rozet rozet-tur">{{ TUR_ETIKET[b.tur] }}</span></td>
+            <td>{{ b.olusturan_ad }}</td>
+            <td><span class="rozet {{ DURUM_ETIKET[b.durum][1] }}">{{ DURUM_ETIKET[b.durum][0] }}</span></td>
+            <td class="mini">{{ b.olusturma_tarihi }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="bos-durum">Henüz belge eklenmemiş.</div>
+    {% endif %}
+</div>
+{% endblock %}

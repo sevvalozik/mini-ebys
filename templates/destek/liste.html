@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block baslik %}Uzaktan Destek{% endblock %}
+{% block icerik %}
+<div class="satir-arasi">
+    <h1 style="border:none;margin:0;">Uzaktan Destek Kayıtları</h1>
+    {% if 'destek_yonet' in kullanici_yetkileri %}
+    <a class="btn btn-kucuk btn-yesil" href="{{ url_for('destek.yeni') }}"><svg class="ikon"><use href="#i-yeni"/></svg>Yeni Kayıt</a>
+    {% endif %}
+</div>
+
+<div class="sayfa-aciklama">
+    <svg class="ikon"><use href="#i-bilgi"/></svg>
+    <div>
+        <strong>Bu sayfa ne işe yarar?</strong>
+        Personele veya ilçe kaymakamlıklarına <b>uzaktan bağlanılarak</b> verilen teknik
+        desteklerin kaydını tutar. Kim, nereye, hangi konuda ve ne kadar süre destek verildiği
+        buradan izlenir.
+    </div>
+</div>
+
+<div class="kart-satir">
+    <div class="istatistik-kart">
+        <div class="sayi">{{ kayitlar|length }}</div>
+        <div class="etiket">Toplam Destek Kaydı</div>
+    </div>
+    <div class="istatistik-kart">
+        <div class="sayi">{{ toplam_sure }}</div>
+        <div class="etiket">Toplam Süre (dakika)</div>
+    </div>
+</div>
+
+{% if kayitlar %}
+<table>
+    <tr><th>Tarih</th><th>Personel</th><th>Lokasyon</th><th>IP</th><th>Konu</th><th>İlgili Arıza</th><th>Süre</th><th>Destek Veren</th></tr>
+    {% for d in kayitlar %}
+    <tr>
+        <td class="mini">{{ d.tarih }}</td>
+        <td>{{ d.personel_ad }}</td>
+        <td>{{ d.lokasyon or '-' }}</td>
+        <td class="mini">{{ d.ip_adresi or '-' }}</td>
+        <td>{{ d.konu }}</td>
+        <td>{% if d.talep_id %}<a href="{{ url_for('talep.detay', talep_id=d.talep_id) }}">#{{ d.talep_id }}</a>{% else %}-{% endif %}</td>
+        <td>{{ d.sure_dk or '-' }}{% if d.sure_dk %} dk{% endif %}</td>
+        <td>{{ d.destek_veren_ad or '-' }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<div class="bos-durum">Kayıtlı uzaktan destek bulunmuyor.</div>
+{% endif %}
+{% endblock %}

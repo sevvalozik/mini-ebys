@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block baslik %}Hata {{ kod }}{% endblock %}
+{% block icerik %}
+<h1>Hata {{ kod }}</h1>
+<div class="panel-kart">
+    <p style="font-size:16px;">{{ mesaj }}</p>
+    <a class="btn" href="{{ url_for('panel.panel') }}" style="margin-top:16px;">Ana Panele Dön</a>
+</div>
+{% endblock %}
+{% block giris_icerik %}
+<div class="giris-sayfa">
+    <div class="giris-kutu" style="text-align:center;">
+        <h1 style="border:none;">Hata {{ kod }}</h1>
+        <p class="alt-yazi">{{ mesaj }}</p>
+        <a class="btn" href="{{ url_for('auth.giris') }}">Giriş Sayfasına Dön</a>
+    </div>
+</div>
+{% endblock %}

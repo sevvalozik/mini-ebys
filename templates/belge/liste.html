@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block baslik %}Belgeler{% endblock %}
+{% block icerik %}
+<div class="satir-arasi">
+    <h1 style="border:none;margin:0;">Belgeler</h1>
+    {% if 'belge_olustur' in kullanici_yetkileri %}
+    <a class="btn btn-kucuk btn-yesil" href="{{ url_for('belge.yeni') }}"><svg class="ikon"><use href="#i-yeni"/></svg>Yeni Belge</a>
+    {% endif %}
+</div>
+
+<div class="sayfa-aciklama">
+    <svg class="ikon"><use href="#i-bilgi"/></svg>
+    <div>
+        <strong>Bu sayfa ne işe yarar?</strong>
+        Sistemdeki tüm evrakları burada görürsünüz. Aşağıdaki kutulardan
+        <b>arayabilir</b>, tür veya duruma göre <b>filtreleyebilirsiniz</b>.
+        Bir belgenin detayını açmak için <b>evrak numarasına</b> tıklayın.
+    </div>
+</div>
+
+<form class="arac-cubugu" method="get">
+    <div class="alan">
+        <label>Ara (konu / evrak no)</label>
+        <input type="text" name="arama" value="{{ arama }}" placeholder="Ara...">
+    </div>
+    <div class="alan">
+        <label>Tür</label>
+        <select name="tur">
+            <option value="">Tümü</option>
+            <option value="gelen" {% if tur=='gelen' %}selected{% endif %}>Gelen Evrak</option>
+            <option value="giden" {% if tur=='giden' %}selected{% endif %}>Giden Evrak</option>
+            <option value="ic" {% if tur=='ic' %}selected{% endif %}>İç Yazışma</option>
+        </select>
+    </div>
+    <div class="alan">
+        <label>Durum</label>
+        <select name="durum">
+            <option value="">Tümü</option>
+            {% for kod, etiket in DURUM_ETIKET.items() %}
+            <option value="{{ kod }}" {% if durum==kod %}selected{% endif %}>{{ etiket[0] }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="btn btn-kucuk" type="submit">Filtrele</button>
+    <a class="btn btn-kucuk btn-gri" href="{{ url_for('belge.liste') }}">Temizle</a>
+</form>
+
+{% if belgeler %}
+<table>
+    <tr><th>Evrak No</th><th>Konu</th><th>Tür</th><th>Birim</th><th>Oluşturan</th><th>Durum</th><th>Tarih</th></tr>
+    {% for b in belgeler %}
+    <tr>
+        <td><a href="{{ url_for('belge.detay', belge_id=b.id) }}">{{ b.evrak_no }}</a></td>
+        <td>{{ b.konu }}</td>
+        <td><span class="rozet rozet-tur">{{ TUR_ETIKET[b.tur] }}</span></td>
+        <td>{{ b.birim_adi or '-' }}</td>
+        <td>{{ b.olusturan_ad }}</td>
+        <td><span class="rozet {{ DURUM_ETIKET[b.durum][1] }}">{{ DURUM_ETIKET[b.durum][0] }}</span></td>
+        <td class="mini">{{ b.olusturma_tarihi }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<p class="mini" style="margin-top:10px;">Toplam {{ belgeler|length }} kayıt listelendi.</p>
+{% else %}
+<div class="bos-durum">Aramanıza uygun belge bulunamadı.</div>
+{% endif %}
+{% endblock %}

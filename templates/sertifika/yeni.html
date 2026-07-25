@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block baslik %}Yeni Sertifika{% endblock %}
+{% block icerik %}
+<h1>Yeni E-İmza Sertifika Kaydı</h1>
+<form class="form-blok" method="post">
+    <label for="personel_ad">Personel Adı *</label>
+    <input type="text" id="personel_ad" name="personel_ad" required>
+
+    <label for="kullanici_id">Sistem Kullanıcısı (opsiyonel)</label>
+    <select id="kullanici_id" name="kullanici_id">
+        <option value="">Seçiniz</option>
+        {% for k in kullanicilar %}<option value="{{ k.id }}">{{ k.ad_soyad }}</option>{% endfor %}
+    </select>
+
+    <label for="sertifika_tipi">Sertifika Tipi</label>
+    <select id="sertifika_tipi" name="sertifika_tipi">
+        <option value="nitelikli">Nitelikli Elektronik Sertifika</option>
+        <option value="muhur">Elektronik Mühür</option>
+    </select>
+
+    <label for="seri_no">Seri No</label>
+    <input type="text" id="seri_no" name="seri_no">
+
+    <label for="veren_kurum">Veren Kurum</label>
+    <input type="text" id="veren_kurum" name="veren_kurum" value="Kamu SM">
+
+    <label for="baslangic_tarihi">Başlangıç Tarihi</label>
+    <input type="text" id="baslangic_tarihi" name="baslangic_tarihi" placeholder="YYYY-AA-GG">
+
+    <label for="bitis_tarihi">Bitiş Tarihi * (YYYY-AA-GG)</label>
+    <input type="text" id="bitis_tarihi" name="bitis_tarihi" placeholder="örn: 2027-05-14" required>
+
+    <label for="aciklama">Açıklama</label>
+    <textarea id="aciklama" name="aciklama"></textarea>
+
+    <button class="btn" type="submit">Kaydet</button>
+    <a class="btn btn-gri" href="{{ url_for('sertifika.liste') }}">Vazgeç</a>
+</form>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block baslik %}Talep #{{ talep.id }}{% endblock %}
+{% block icerik %}
+<div class="satir-arasi">
+    <h1 style="border:none;margin:0;">Talep #{{ talep.id }} — {{ talep.baslik }}</h1>
+    <span class="rozet {{ TALEP_DURUM[talep.durum][1] }}">{{ TALEP_DURUM[talep.durum][0] }}</span>
+</div>
+
+<div class="panel-kart">
+    <table>
+        <tr><th style="width:170px;">Kategori</th><td>{{ TALEP_KATEGORI[talep.kategori] }}</td></tr>
+        <tr><th>Öncelik</th><td><span class="rozet {{ TALEP_ONCELIK[talep.oncelik][1] }}">{{ TALEP_ONCELIK[talep.oncelik][0] }}</span></td></tr>
+        <tr><th>Açan</th><td>{{ talep.acan_ad }}{% if talep.birim_adi %} ({{ talep.birim_adi }}){% endif %}</td></tr>
+        <tr><th>Atanan Personel</th><td>{{ talep.atanan_ad or 'Henüz atanmadı' }}</td></tr>
+        <tr><th>Oluşturma Tarihi</th><td>{{ talep.olusturma_tarihi }}</td></tr>
+        {% if talep.aciklama %}<tr><th>Açıklama</th><td>{{ talep.aciklama }}</td></tr>{% endif %}
+        {% if talep.cozum_notu %}
+        <tr><th>Çözüm Notu</th><td>{{ talep.cozum_notu }}</td></tr>
+        <tr><th>Çözüm Tarihi</th><td>{{ talep.cozum_tarihi }}</td></tr>
+        {% endif %}
+    </table>
+</div>
+
+{% if 'talep_yonet' in kullanici_yetkileri and talep.durum in ['yeni','atandi'] %}
+<div class="panel-kart">
+    <h2>Personele Ata</h2>
+    <form method="post" action="{{ url_for('talep.ata', talep_id=talep.id) }}"
+          style="display:flex;gap:10px;align-items:center;">
+        <select name="atanan_id" style="min-width:220px;">
+            <option value="">Personel seçiniz</option>
+            {% for p in personel %}
+            <option value="{{ p.id }}" {% if p.id==talep.atanan_id %}selected{% endif %}>{{ p.ad_soyad }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-kucuk" type="submit">Ata</button>
+    </form>
+
+    <h2 style="margin-top:20px;">Çözümle</h2>
+    <form method="post" action="{{ url_for('talep.coz', talep_id=talep.id) }}">
+        <textarea name="cozum_notu" placeholder="Yapılan işlem / çözüm notu..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+            <button class="btn btn-kucuk btn-yesil" name="durum" value="cozuldu">Çözüldü</button>
+            <button class="btn btn-kucuk btn-gri" name="durum" value="kapandi">Kapat</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<a class="btn btn-gri" href="{{ url_for('talep.liste') }}">← Talep Listesine Dön</a>
+{% endblock %}

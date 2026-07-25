@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block baslik %}Raporlar{% endblock %}
+{% block icerik %}
+<h1>Raporlar ve İstatistikler</h1>
+
+<div class="kart-satir">
+    <div class="istatistik-kart">
+        <div class="sayi">{{ toplam }}</div>
+        <div class="etiket">Toplam Belge Sayısı</div>
+    </div>
+</div>
+
+<div class="panel-kart">
+    <h2>Birim Bazında Belge Dağılımı</h2>
+    {% if birim_dagilim %}
+        {% for r in birim_dagilim %}
+        <div class="grafik-satir">
+            <div class="grafik-etiket">{{ r.birim }}</div>
+            <div class="grafik-cubuk" style="width:{{ (r.adet / en_yuksek * 320)|round(0,'floor') }}px;"></div>
+            <div class="grafik-deger">{{ r.adet }}</div>
+        </div>
+        {% endfor %}
+    {% else %}<div class="bos-durum">Veri yok.</div>{% endif %}
+</div>
+
+<div class="kart-satir">
+    <div class="panel-kart" style="flex:1;">
+        <h2>Tür Bazında</h2>
+        <table>
+            <tr><th>Tür</th><th>Adet</th></tr>
+            {% for r in tur_dagilim %}
+            <tr><td>{{ TUR_ETIKET[r.tur] }}</td><td>{{ r.adet }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+    <div class="panel-kart" style="flex:1;">
+        <h2>Durum Bazında</h2>
+        <table>
+            <tr><th>Durum</th><th>Adet</th></tr>
+            {% for r in durum_dagilim %}
+            <tr>
+                <td><span class="rozet {{ DURUM_ETIKET[r.durum][1] }}">{{ DURUM_ETIKET[r.durum][0] }}</span></td>
+                <td>{{ r.adet }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<div class="panel-kart">
+    <h2>Aylık Belge Sayısı</h2>
+    <table>
+        <tr><th>Ay</th><th>Belge Sayısı</th></tr>
+        {% for r in aylik %}
+        <tr><td>{{ r.ay }}</td><td>{{ r.adet }}</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

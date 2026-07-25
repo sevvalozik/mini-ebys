@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block giris_icerik %}
+<div class="giris-sayfa">
+    <div class="giris-kutu">
+        <div class="logo">
+            <img class="arma-buyuk" src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="Örnek Kamu Kurumu">
+            <h1>Örnek Kamu Kurumu</h1>
+            <div class="alt-yazi">Entegre Bilgi İşlem Operasyon Otomasyonu (Prototip)</div>
+        </div>
+
+        {% with mesajlar = get_flashed_messages(with_categories=true) %}
+            {% for kategori, mesaj in mesajlar %}
+                <div class="uyari-kutu {{ kategori }}">{{ mesaj }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="post">
+            <label for="kullanici_adi">Kullanıcı Adı</label>
+            <input type="text" id="kullanici_adi" name="kullanici_adi" autofocus required>
+
+            <label for="parola">Parola</label>
+            <input type="password" id="parola" name="parola" required>
+
+            <button class="btn" type="submit">Giriş Yap</button>
+        </form>
+
+        <div class="demo-bilgi">
+            <strong>Demo Hesaplar (parola: 1234)</strong><br>
+            admin — Sistem Yöneticisi<br>
+            amir — Birim Amiri<br>
+            memur — Memur<br>
+            izleyici — İzleyici (salt görüntüleme)
+        </div>
+    </div>
+</div>
+{% endblock %}
